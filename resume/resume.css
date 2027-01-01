@@ -2229,9 +2229,16 @@ header.mast .topnav a:is([aria-current],:hover,:focus-visible){color:#191918;bac
 .orb-actions .orb-film{width:1.4em;height:1.4em}
 .orb-actions .orb-arrow{width:1.07em;height:1.07em}
 .orb-actions a:hover,.orb-navcta:hover{box-shadow:0 9px 22px -9px #39302755;transform:translateY(-3px)}
-.orb-portrait{position:absolute;left:50%;bottom:-1px;z-index:2;height:min(54cqh,35cqw);width:auto;aspect-ratio:3/4;transform:translateX(-50%);cursor:zoom-in}
+.orb-portrait{position:absolute;left:50%;bottom:-1px;z-index:2;width:min(50cqh,31cqw);height:auto;aspect-ratio:1;overflow:hidden;transform:translateX(-48.5%);cursor:zoom-in}
 .orb-portrait-frame,.orb-portrait-frame .orb-source{display:block;width:100%;height:auto;aspect-ratio:3/4}
-.orb-portrait .orb-portrait-frame{filter:brightness(.92)}
+/* The square cover keeps the top 75% of the original photo. Follow the
+   slope of the lapels at the outer edges. The full-size viewer stays intact. */
+.orb-portrait .orb-portrait-frame{
+ position:absolute;inset:0 auto auto 0;filter:brightness(.92);
+ --shoulders:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1000V515L820 583L900 613C962 626 974 651 1000 762H0C26 649 38 619 100 606L180 576L0 515Z'/%3E%3C/svg%3E");
+ -webkit-mask:var(--shoulders) center/100% 100% no-repeat;
+ mask:var(--shoulders) center/100% 100% no-repeat
+}
 #orb-portrait-view{width:min(91vw,66dvh,780px);background:linear-gradient(var(--shell),#ece7e2);border-radius:18px;color:var(--carbon)}
 #orb-portrait-view button{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fffd;color:#201f1d}
 #orb-portrait-view button svg{width:22px;height:22px}
@@ -2335,7 +2342,7 @@ header.mast .topnav a:is([aria-current],:hover,:focus-visible){color:#191918;bac
  header.mast .orb-navcta{padding:.85em 1.15em}
 }
 @media screen and (min-width:761px) and (max-width:880px){
- .orb-portrait{height:40cqw}
+ .orb-portrait{width:37cqw}
  .orb-follow{top:43.5%;left:65%}
  .orb-script{left:21.5%;top:46%}
  .orb-work{left:9.8%;top:54%;width:21%;font-size:12px}
@@ -2364,7 +2371,7 @@ header.mast .topnav a:is([aria-current],:hover,:focus-visible){color:#191918;bac
  .orb-seal{width:11cqw;right:3.5%;top:2%}
  .orb-seal .orb-mark{font-size:3.2cqw}
  .orb-lines{height:58%;top:34%;width:113%;left:-6.5%}
- .orb-portrait{height:min(43cqh,71cqw)}
+ .orb-portrait{width:min(37.5cqh,64cqw)}
  .orb-float{font-size:clamp(10px,min(1.7cqh,3.04vw),14px)}
  .orb-career,.orb-tools{min-width:0;width:40%;max-width:212px}
  .orb-career{top:40.5%;left:6%;--tilt:-4deg}
@@ -2418,7 +2425,7 @@ header.mast .topnav a:is([aria-current],:hover,:focus-visible){color:#191918;bac
  .orb-revenue{right:6.5%}
  .orb-album{bottom:9.5%;left:6.5%}
  #orbit .ink-play{right:4.5%;bottom:13%}
- .orb-portrait{height:min(46cqh,59cqw)}
+ .orb-portrait{width:min(39cqh,54cqw)}
 }
 @media screen and (max-width:375px){
  header.mast .topnav a{font-size:clamp(11px,3.36vw,12px);padding-inline:.55em}
