@@ -265,7 +265,7 @@ function initWorkAlbum(){
  const groups={all:[0,3,4,6,1,2,5,7,8],career:[0,1,2,5,6],media:[3,4,7,8]};
  const number=n=>String(n).padStart(2,'0');
  let ids=groups.all,ticks=[],pos=0,target=0,active=-1;
- let raf=0,timer=0,drag=null,blockClick=false,visible=false,manualPause=false,automatic=false,hovering=false;
+ let raf=0,timer=0,drag=null,blockClick=false,visible=false,manualPause=false,automatic=false,keyboardHold=false;
  let span=0,slots=[];
  const wrap=x=>((x%ids.length)+ids.length)%ids.length;
  const offset=x=>wrap(x+ids.length/2)-ids.length/2;
@@ -312,8 +312,8 @@ function initWorkAlbum(){
  function clear(){clearTimeout(timer);timer=0}
  function schedule(nextAt=0){
    clear();
-   if(!automatic||!visible||document.hidden||viewer.open||hovering||raf||drag||reduced)return;
-   timer=setTimeout(()=>slide(target+1,true),typeof nextAt==="number"&&nextAt>0?Math.max(0,nextAt-performance.now()):6800)
+   if(!automatic||!visible||document.hidden||viewer.open||keyboardHold||raf||drag||reduced)return;
+   timer=setTimeout(()=>slide(target+1,true),typeof nextAt==="number"&&nextAt>0?Math.max(0,nextAt-performance.now()):400)
  }
  function playback(){
    automatic=!manualPause&&!reduced;
@@ -324,7 +324,7 @@ function initWorkAlbum(){
    host.querySelector('.reel-label').setAttribute('aria-live',automatic?'off':'polite');
    schedule()
  }
- function manual(){manualPause=true;playback()}
+ function manual(){clear()}
  function settle(x,nextAt=0){
    cancelAnimationFrame(raf);raf=0;
    target=pos=wrap(x);
@@ -335,11 +335,11 @@ function initWorkAlbum(){
    const from=pos,delta=x-from;
    target=x;
    if(reduced||viewer.open||Math.abs(delta)<.002){settle(x);return}
-   const duration=autoStep?820:Math.min(740,235+245*Math.sqrt(Math.abs(delta)));
+   const duration=autoStep?600:Math.min(740,235+245*Math.sqrt(Math.abs(delta)));
    const start=performance.now();
    function tick(t){
      const u=Math.min(1,Math.max(0,(t-start)/duration));
-     if(u===1){settle(x,autoStep?start+7400:0);return}
+     if(u===1){settle(x,autoStep?start+1000:0);return}
      pos=from+delta*(autoStep?u*u*(3-2*u):1-Math.pow(1-u,3.3));
      paint();raf=requestAnimationFrame(tick)
    }
@@ -389,7 +389,7 @@ function initWorkAlbum(){
    $('#viewerNote').textContent=entry.dataset.topic
  }
  function enlarge(){
-   manual();settle(active);showImage();viewer.showModal()
+   manual();settle(active);showImage();viewer.showModal();clear()
  }
  function command(key){
    switch(key){
@@ -418,9 +418,12 @@ function initWorkAlbum(){
    })
  }
  scene.tabIndex=0;
- scene.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovering=true;clear()}});
- scene.addEventListener('pointerleave',()=>{hovering=false;schedule()});
- scene.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))manual()});
+ scene.addEventListener('focusin',e=>{
+   if(e.target.matches(':focus-visible')){keyboardHold=true;clear()}
+ });
+ scene.addEventListener('focusout',e=>{
+   if(keyboardHold&&!scene.contains(e.relatedTarget)){keyboardHold=false;schedule()}
+ });
  function viewCard(el){
    const i=ids.indexOf(entries.indexOf(el));
    if(i<0)return;
